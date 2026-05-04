@@ -1,0 +1,523 @@
+
+<!DOCTYPE html>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body { background: transparent; font-family: var(--font-sans); }
+
+  .kit-wrapper {
+    padding: 1.5rem 0;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+  }
+
+  .tab {
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: 0.5px solid var(--color-border-secondary);
+    background: var(--color-background-primary);
+    color: var(--color-text-secondary);
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: var(--font-sans);
+  }
+
+  .tab:hover { background: var(--color-background-secondary); }
+
+  .tab.active {
+    background: #0a0a0a;
+    color: #fff;
+    border-color: #0a0a0a;
+  }
+
+  .preview-area {
+    display: flex;
+    gap: 1.5rem;
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .canvas-wrap {
+    flex: 0 0 auto;
+  }
+
+  /* ─── CANVAS STYLES ─── */
+
+  .template-canvas {
+    display: none;
+    position: relative;
+    overflow: hidden;
+    font-family: 'Syne', sans-serif;
+  }
+
+  .template-canvas.visible { display: block; }
+
+  /* LinkedIn 1200×627 → shown at 540×282 */
+  .canvas-linkedin {
+    width: 540px;
+    height: 282px;
+    background: #0a0a0a;
+    border-radius: 12px;
+  }
+
+  /* Instagram 1080×1080 → shown at 360×360 */
+  .canvas-instagram {
+    width: 360px;
+    height: 360px;
+    background: #0a0a0a;
+    border-radius: 12px;
+  }
+
+  /* Story 1080×1920 → shown at 220×391 */
+  .canvas-story {
+    width: 220px;
+    height: 391px;
+    background: #0a0a0a;
+    border-radius: 16px;
+  }
+
+  /* Twitter/X 1600×900 → shown at 540×304 */
+  .canvas-twitter {
+    width: 540px;
+    height: 304px;
+    background: #0a0a0a;
+    border-radius: 12px;
+  }
+
+  /* ── Shared elements ── */
+  .accent-bar {
+    position: absolute;
+    background: #C8F135;
+  }
+
+  .logo-lockup {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .logo-mark {
+    width: 28px;
+    height: 28px;
+    background: #C8F135;
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .logo-mark svg { display: block; }
+
+  .logo-text {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: -0.02em;
+  }
+
+  .tag-pill {
+    display: inline-block;
+    background: #C8F135;
+    color: #0a0a0a;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    border-radius: 100px;
+  }
+
+  .headline {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    color: #fff;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+  }
+
+  .subtext {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    color: rgba(255,255,255,0.55);
+    line-height: 1.5;
+  }
+
+  .cta-link {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    color: #C8F135;
+    letter-spacing: 0.01em;
+  }
+
+  .dot-grid {
+    position: absolute;
+    opacity: 0.08;
+  }
+
+  .circle-deco {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid rgba(200,241,53,0.2);
+  }
+
+  /* ─── CONTROLS ─── */
+  .controls-panel {
+    flex: 1;
+    min-width: 220px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .ctrl-group label {
+    display: block;
+    font-size: 12px;
+    color: var(--color-text-secondary);
+    margin-bottom: 6px;
+    font-family: var(--font-sans);
+  }
+
+  .ctrl-group input[type="text"],
+  .ctrl-group textarea {
+    width: 100%;
+    border: 0.5px solid var(--color-border-secondary);
+    border-radius: 8px;
+    padding: 7px 10px;
+    font-size: 13px;
+    font-family: var(--font-sans);
+    color: var(--color-text-primary);
+    background: var(--color-background-primary);
+    resize: none;
+  }
+
+  .ctrl-group textarea { height: 64px; }
+
+  .accent-options {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .accent-swatch {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: transform 0.1s;
+  }
+
+  .accent-swatch:hover { transform: scale(1.1); }
+  .accent-swatch.selected { border-color: var(--color-text-primary); }
+
+  .download-btn {
+    margin-top: 8px;
+    padding: 9px 16px;
+    background: #0a0a0a;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: 13px;
+    font-family: var(--font-sans);
+    cursor: pointer;
+    text-align: left;
+  }
+
+  .download-btn:hover { opacity: 0.85; }
+
+  .size-note {
+    font-size: 11px;
+    color: var(--color-text-tertiary);
+    margin-top: 4px;
+    font-family: var(--font-sans);
+  }
+</style>
+
+<div class="kit-wrapper">
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('linkedin')">LinkedIn</button>
+    <button class="tab" onclick="switchTab('instagram')">Instagram</button>
+    <button class="tab" onclick="switchTab('story')">Story</button>
+    <button class="tab" onclick="switchTab('twitter')">Twitter / X</button>
+  </div>
+
+  <div class="preview-area">
+
+    <!-- ── LINKEDIN ── -->
+    <div class="canvas-wrap canvas-linkedin-wrap">
+      <div id="canvas-linkedin" class="template-canvas canvas-linkedin visible">
+
+        <!-- dot grid deco -->
+        <svg class="dot-grid" width="200" height="200" style="right:-20px;top:-20px;">
+          <pattern id="dots" x="0" y="0" width="16" height="16" patternUnits="userSpaceOnUse">
+            <circle cx="1.5" cy="1.5" r="1.5" fill="#C8F135"/>
+          </pattern>
+          <rect width="200" height="200" fill="url(#dots)"/>
+        </svg>
+
+        <!-- circle deco -->
+        <div class="circle-deco" style="width:300px;height:300px;right:-80px;bottom:-80px;"></div>
+        <div class="circle-deco" style="width:180px;height:180px;right:-20px;bottom:-20px;"></div>
+
+        <!-- accent bar -->
+        <div class="accent-bar li-accent" style="width:4px;height:100%;left:0;top:0;"></div>
+
+        <!-- logo -->
+        <div class="logo-lockup" style="top:22px;left:28px;">
+          <div class="logo-mark">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <path d="M3 13L8 3L13 13" stroke="#0a0a0a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M5 9.5H11" stroke="#0a0a0a" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <span class="logo-text" style="font-size:15px;">Webifyd</span>
+        </div>
+
+        <!-- tag -->
+        <div class="tag-pill li-tag" style="position:absolute;top:22px;right:28px;font-size:10px;padding:4px 12px;" id="li-tag">Company Intro</div>
+
+        <!-- headline -->
+        <div class="headline" id="li-headline" style="position:absolute;left:28px;top:72px;width:340px;font-size:28px;">
+          We Build Digital<br>Infrastructure<br>That Scales.
+        </div>
+
+        <!-- sub -->
+        <div class="subtext" id="li-sub" style="position:absolute;left:28px;top:188px;width:320px;font-size:13px;">
+          Software development, WhatsApp API integration & Google Ads — from Dubai to the world.
+        </div>
+
+        <!-- cta -->
+        <div class="cta-link" style="position:absolute;left:28px;bottom:22px;font-size:12px;">
+          webifyd.com →
+        </div>
+
+      </div>
+      <p class="size-note">1200 × 627 px (shown at 540px)</p>
+    </div>
+
+    <!-- ── INSTAGRAM ── -->
+    <div class="canvas-wrap canvas-instagram-wrap" style="display:none;">
+      <div id="canvas-instagram" class="template-canvas canvas-instagram">
+
+        <svg class="dot-grid" width="180" height="180" style="right:-10px;top:-10px;">
+          <rect width="180" height="180" fill="url(#dots)"/>
+        </svg>
+
+        <div class="circle-deco" style="width:260px;height:260px;right:-60px;bottom:-60px;"></div>
+
+        <div class="accent-bar ig-accent" style="height:4px;width:100%;top:0;left:0;"></div>
+
+        <div class="logo-lockup" style="top:24px;left:24px;">
+          <div class="logo-mark ig-logo">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <path d="M3 13L8 3L13 13" stroke="#0a0a0a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M5 9.5H11" stroke="#0a0a0a" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <span class="logo-text" style="font-size:14px;">Webifyd</span>
+        </div>
+
+        <div class="tag-pill ig-accent-bg" style="position:absolute;top:24px;right:24px;font-size:9px;padding:4px 10px;" id="ig-tag">Company Intro</div>
+
+        <div class="headline" id="ig-headline" style="position:absolute;left:24px;top:100px;width:310px;font-size:34px;">
+          We Build<br>Digital<br>Infrastructure<br>That Scales.
+        </div>
+
+        <div class="subtext" id="ig-sub" style="position:absolute;left:24px;bottom:60px;width:290px;font-size:12px;">
+          Software · WhatsApp API · Google Ads<br>Dubai-based. Globally delivered.
+        </div>
+
+        <div class="cta-link" style="position:absolute;left:24px;bottom:28px;font-size:12px;">webifyd.com →</div>
+
+      </div>
+      <p class="size-note">1080 × 1080 px (shown at 360px)</p>
+    </div>
+
+    <!-- ── STORY ── -->
+    <div class="canvas-wrap canvas-story-wrap" style="display:none;">
+      <div id="canvas-story" class="template-canvas canvas-story">
+
+        <div class="circle-deco" style="width:220px;height:220px;right:-60px;top:-60px;"></div>
+        <div class="circle-deco" style="width:130px;height:130px;right:-20px;top:-20px;"></div>
+
+        <div class="accent-bar st-accent" style="width:3px;height:100%;left:0;top:0;"></div>
+
+        <div class="logo-lockup" style="top:22px;left:18px;">
+          <div class="logo-mark st-logo" style="width:24px;height:24px;">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+              <path d="M3 13L8 3L13 13" stroke="#0a0a0a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M5 9.5H11" stroke="#0a0a0a" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <span class="logo-text" style="font-size:13px;">Webifyd</span>
+        </div>
+
+        <div class="tag-pill st-accent-bg" style="position:absolute;top:60px;left:18px;font-size:8px;padding:3px 10px;" id="st-tag">Company Intro</div>
+
+        <div class="headline" id="st-headline" style="position:absolute;left:18px;top:110px;width:185px;font-size:26px;">
+          We Build<br>Digital<br>Infrastructure<br>That Scales.
+        </div>
+
+        <div class="subtext" id="st-sub" style="position:absolute;left:18px;top:280px;width:180px;font-size:11px;line-height:1.6;">
+          Software · WhatsApp API<br>Google Ads · Dubai-based.
+        </div>
+
+        <div class="cta-link" style="position:absolute;left:18px;bottom:24px;font-size:11px;">webifyd.com →</div>
+
+        <svg class="dot-grid" width="120" height="120" style="right:-5px;bottom:50px;">
+          <rect width="120" height="120" fill="url(#dots)"/>
+        </svg>
+
+      </div>
+      <p class="size-note">1080 × 1920 px (shown at 220px)</p>
+    </div>
+
+    <!-- ── TWITTER ── -->
+    <div class="canvas-wrap canvas-twitter-wrap" style="display:none;">
+      <div id="canvas-twitter" class="template-canvas canvas-twitter">
+
+        <svg class="dot-grid" width="180" height="180" style="right:-10px;top:-10px;">
+          <rect width="180" height="180" fill="url(#dots)"/>
+        </svg>
+
+        <div class="circle-deco" style="width:260px;height:260px;right:-70px;bottom:-70px;"></div>
+
+        <div class="accent-bar tw-accent" style="width:4px;height:100%;left:0;top:0;"></div>
+
+        <div class="logo-lockup" style="top:22px;left:28px;">
+          <div class="logo-mark tw-logo">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <path d="M3 13L8 3L13 13" stroke="#0a0a0a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M5 9.5H11" stroke="#0a0a0a" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <span class="logo-text" style="font-size:15px;">Webifyd</span>
+        </div>
+
+        <div class="tag-pill tw-accent-bg" style="position:absolute;top:22px;right:28px;font-size:10px;padding:4px 12px;" id="tw-tag">Company Intro</div>
+
+        <div class="headline" id="tw-headline" style="position:absolute;left:28px;top:72px;width:340px;font-size:30px;">
+          We Build Digital<br>Infrastructure<br>That Scales.
+        </div>
+
+        <div class="subtext" id="tw-sub" style="position:absolute;left:28px;bottom:42px;width:320px;font-size:12px;">
+          Software development · WhatsApp API · Google Ads. From Dubai to the world.
+        </div>
+
+        <div class="cta-link" style="position:absolute;right:28px;bottom:22px;font-size:12px;">webifyd.com →</div>
+
+      </div>
+      <p class="size-note">1600 × 900 px (shown at 540px)</p>
+    </div>
+
+    <!-- ── CONTROLS ── -->
+    <div class="controls-panel">
+
+      <div class="ctrl-group">
+        <label>Headline</label>
+        <textarea id="ctrl-headline" oninput="updateText()">We Build Digital Infrastructure That Scales.</textarea>
+      </div>
+
+      <div class="ctrl-group">
+        <label>Subtext</label>
+        <textarea id="ctrl-sub" oninput="updateText()">Software development, WhatsApp API integration & Google Ads — from Dubai to the world.</textarea>
+      </div>
+
+      <div class="ctrl-group">
+        <label>Tag / Label</label>
+        <input type="text" id="ctrl-tag" oninput="updateText()" value="Company Intro">
+      </div>
+
+      <div class="ctrl-group">
+        <label>Accent color</label>
+        <div class="accent-options">
+          <div class="accent-swatch selected" style="background:#C8F135;" onclick="setAccent('#C8F135',this)" title="Lime"></div>
+          <div class="accent-swatch" style="background:#38BDF8;" onclick="setAccent('#38BDF8',this)" title="Sky"></div>
+          <div class="accent-swatch" style="background:#FB923C;" onclick="setAccent('#FB923C',this)" title="Orange"></div>
+          <div class="accent-swatch" style="background:#A78BFA;" onclick="setAccent('#A78BFA',this)" title="Violet"></div>
+          <div class="accent-swatch" style="background:#34D399;" onclick="setAccent('#34D399',this)" title="Mint"></div>
+          <div class="accent-swatch" style="background:#F472B6;" onclick="setAccent('#F472B6',this)" title="Pink"></div>
+        </div>
+      </div>
+
+      <button class="download-btn" onclick="sendPrompt('Generate all four Webifyd social media templates as downloadable HTML files I can screenshot and export')">
+        Export all as files ↗
+      </button>
+
+    </div>
+  </div>
+
+</div>
+
+<script>
+  let currentTab = 'linkedin';
+  let currentAccent = '#C8F135';
+
+  const tabs = {
+    linkedin:  { wrap: '.canvas-linkedin-wrap',  canvases: ['canvas-linkedin'] },
+    instagram: { wrap: '.canvas-instagram-wrap', canvases: ['canvas-instagram'] },
+    story:     { wrap: '.canvas-story-wrap',     canvases: ['canvas-story'] },
+    twitter:   { wrap: '.canvas-twitter-wrap',   canvases: ['canvas-twitter'] },
+  };
+
+  function switchTab(name) {
+    currentTab = name;
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    event.target.classList.add('active');
+
+    Object.entries(tabs).forEach(([key, cfg]) => {
+      const wrap = document.querySelector(cfg.wrap);
+      if (wrap) wrap.style.display = key === name ? 'block' : 'none';
+      cfg.canvases.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('visible', key === name);
+      });
+    });
+  }
+
+  function updateText() {
+    const h = document.getElementById('ctrl-headline').value;
+    const s = document.getElementById('ctrl-sub').value;
+    const t = document.getElementById('ctrl-tag').value;
+
+    ['li','ig','st','tw'].forEach(p => {
+      const hEl = document.getElementById(p+'-headline');
+      const sEl = document.getElementById(p+'-sub');
+      const tEl = document.getElementById(p+'-tag');
+      if (hEl) hEl.textContent = h;
+      if (sEl) sEl.textContent = s;
+      if (tEl) tEl.textContent = t;
+    });
+  }
+
+  function setAccent(color, el) {
+    currentAccent = color;
+
+    document.querySelectorAll('.accent-swatch').forEach(s => s.classList.remove('selected'));
+    el.classList.add('selected');
+
+    // bars
+    document.querySelectorAll('.accent-bar').forEach(b => b.style.background = color);
+
+    // logo marks
+    document.querySelectorAll('.logo-mark').forEach(m => m.style.background = color);
+
+    // tag pills
+    document.querySelectorAll('.tag-pill').forEach(p => p.style.background = color);
+
+    // cta links
+    document.querySelectorAll('.cta-link').forEach(l => l.style.color = color);
+
+    // dot grid svgs
+    document.querySelectorAll('.dot-grid circle').forEach(c => c.setAttribute('fill', color));
+  }
+</script>

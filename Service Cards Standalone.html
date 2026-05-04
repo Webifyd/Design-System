@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Webifyd — WhatsApp Catalogue Cards</title>
+<meta name="ext-resource-dependency" content="assets/logo-main.svg" data-resource-id="logoMain" />
+
+<template id="__bundler_thumbnail" data-bg-color="#F7F7F7">
+  <svg viewBox="0 0 800 800" xmlns="http://www.w3.org/2000/svg">
+    <!-- Background -->
+    <rect width="800" height="800" fill="#F7F7F7"/>
+    <!-- Grid of 3x3 card silhouettes -->
+    <rect x="60"  y="60"  width="200" height="200" fill="#F4622A" stroke="#0A0A0A" stroke-width="6"/>
+    <rect x="300" y="60"  width="200" height="200" fill="#00C8F0" stroke="#0A0A0A" stroke-width="6"/>
+    <rect x="540" y="60"  width="200" height="200" fill="#0A0A0A" stroke="#0A0A0A" stroke-width="6"/>
+    <rect x="60"  y="300" width="200" height="200" fill="#0A0A0A" stroke="#0A0A0A" stroke-width="6"/>
+    <rect x="300" y="300" width="200" height="200" fill="#F4622A" stroke="#0A0A0A" stroke-width="6"/>
+    <rect x="540" y="300" width="200" height="200" fill="#00C8F0" stroke="#0A0A0A" stroke-width="6"/>
+    <rect x="60"  y="540" width="200" height="200" fill="#00C8F0" stroke="#0A0A0A" stroke-width="6"/>
+    <rect x="300" y="540" width="200" height="200" fill="#0A0A0A" stroke="#0A0A0A" stroke-width="6"/>
+    <rect x="540" y="540" width="200" height="200" fill="#F4622A" stroke="#0A0A0A" stroke-width="6"/>
+    <!-- Hard shadows -->
+    <rect x="66"  y="66"  width="200" height="200" fill="none" stroke="#0A0A0A" stroke-width="3" transform="translate(8,8)"/>
+  </svg>
+</template>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<style>
+  @font-face {
+    font-family: 'Bricolage Grotesque';
+    src: url('fonts/BricolageGrotesque-VariableFont_opsz_wdth_wght.ttf') format('truetype');
+    font-weight: 100 900;
+  }
+  @font-face {
+    font-family: 'Space Mono';
+    src: url('fonts/SpaceMono-Regular.ttf') format('truetype');
+    font-weight: 400;
+  }
+
+  :root {
+    --orange: #F4622A;
+    --cyan: #00C8F0;
+    --black: #0A0A0A;
+    --white: #F7F7F7;
+    --grey: #4A5568;
+    --deep-orange: #E8391D;
+    --border: 3px solid #0A0A0A;
+    --shadow: 6px 6px 0px #0A0A0A;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: #F7F7F7;
+    font-family: 'Space Mono', monospace;
+    min-height: 100vh;
+  }
+
+  .page-header {
+    padding: 32px 48px 24px;
+    border-bottom: var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--white);
+  }
+
+  .page-title {
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-weight: 800;
+    font-size: 22px;
+    letter-spacing: -0.5px;
+    color: var(--black);
+  }
+
+  .page-subtitle {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--grey);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+
+  .logo-header {
+    height: 32px;
+  }
+
+  .grid-wrapper {
+    padding: 40px 48px 80px;
+    max-width: 1440px;
+    margin: 0 auto;
+  }
+
+  .section-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--grey);
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+  }
+
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 32px;
+  }
+
+  /* THE CARD — fixed 800×800 internal canvas, scaled to display */
+  .card-outer {
+    cursor: pointer;
+    transition: transform 0.15s ease;
+  }
+  .card-outer:hover { transform: translateY(-3px); }
+
+  .card-wrapper {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    position: relative;
+    border: var(--border);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+
+  /* LIGHTBOX */
+  .lightbox-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(10,10,10,0.85);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    padding: 24px;
+  }
+
+  .lightbox-inner {
+    position: relative;
+    width: min(600px, 90vw);
+    aspect-ratio: 1;
+  }
+
+  .lightbox-close {
+    position: absolute;
+    top: -44px;
+    right: 0;
+    background: var(--white);
+    border: var(--border);
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-weight: 800;
+    font-size: 14px;
+    padding: 8px 16px;
+    cursor: pointer;
+    letter-spacing: -0.3px;
+    box-shadow: 3px 3px 0 var(--black);
+  }
+  .lightbox-close:hover { background: var(--orange); color: var(--white); }
+
+  .lightbox-label {
+    position: absolute;
+    bottom: -44px;
+    left: 0;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--white);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+  }
+</style>
+</head>
+<body>
+
+<div id="root"></div>
+
+<script type="text/babel" src="tweaks-panel.jsx"></script>
+
+<script type="text/babel">
+
+const { useState, useEffect, useRef } = React;
+
+const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+  "cardStyle": "cyan",
+  "showTagline": true,
+  "showBullets": true,
+  "logoPosition": "bottom"
+} /*EDITMODE-END*/;
+
+const SERVICES = [
+{
+  id: 1,
+  category: "WhatsApp & Messaging",
+  title: "WhatsApp\nBusiness API",
+  tagline: "Talk to everyone. Automatically.",
+  description: "Official WhatsApp Business API setup for automated customer communication and business growth.",
+  bullets: ["Verified green tick", "Broadcast campaigns", "Auto-replies & flows"],
+  icon: "message-square",
+  accent: "orange"
+},
+{
+  id: 2,
+  category: "E-Commerce",
+  title: "AI Chat\nAgents",
+  tagline: "Your best sales rep. Never sleeps.",
+  description: "Intelligent AI chatbots for Shopify, WooCommerce, and Magento that drive sales and automate support.",
+  bullets: ["Shopify / WooCommerce", "Product recommendations", "Order tracking"],
+  icon: "shopping-cart",
+  accent: "cyan"
+},
+{
+  id: 3,
+  category: "Booking & Scheduling",
+  title: "WhatsApp\nBooking System",
+  tagline: "Appointments. No phone tag.",
+  description: "WhatsApp-powered booking for salons, spas, clinics, and service businesses.",
+  bullets: ["Real-time availability", "Reminders & follow-ups", "Calendar sync"],
+  icon: "calendar",
+  accent: "black"
+},
+{
+  id: 4,
+  category: "Custom Development",
+  title: "ERP & CRM\nSystems",
+  tagline: "Built for you. Not the other guy.",
+  description: "Bespoke ERP, CRM, and inventory systems with WhatsApp integration for growing businesses.",
+  bullets: ["WhatsApp integrated", "Multi-user, scalable", "UAE/GCC compliant"],
+  icon: "code",
+  accent: "orange"
+},
+{
+  id: 5,
+  category: "Web Solutions",
+  title: "Websites &\nLanding Pages",
+  tagline: "Pretty. Fast. Actually converts.",
+  description: "High-converting websites and landing pages with integrated AI chatbots for lead generation.",
+  bullets: ["AI chatbot built-in", "Mobile-first design", "Lead capture flows"],
+  icon: "globe",
+  accent: "cyan"
+},
+{
+  id: 6,
+  category: "AI & Automation",
+  title: "AI &\nAutomation",
+  tagline: "Let robots do the boring bits.",
+  description: "Custom AI workflows and automation solutions that save time and scale without headcount.",
+  bullets: ["n8n / Zapier flows", "AI data processing", "API integrations"],
+  icon: "zap",
+  accent: "black"
+},
+{
+  id: 7,
+  category: "Digital Marketing",
+  title: "Digital\nMarketing",
+  tagline: "Campaigns that don't embarrass you.",
+  description: "WhatsApp broadcast campaigns, social automation, and digital marketing for real ROI.",
+  bullets: ["WhatsApp broadcasts", "Social media automation", "Analytics & reporting"],
+  icon: "trending-up",
+  accent: "orange"
+},
+{
+  id: 8,
+  category: "Industry Solutions",
+  title: "Industry\nSolutions",
+  tagline: "Your sector. Our obsession.",
+  description: "Tailored solutions for real estate, restaurants, travel, education, and more.",
+  bullets: ["Real estate CRM", "Restaurant ordering", "Travel & hospitality"],
+  icon: "building-2",
+  accent: "cyan"
+},
+{
+  id: 9,
+  category: "Integration & Consulting",
+  title: "System\nIntegration",
+  tagline: "Make your stack actually talk.",
+  description: "System integration and consultancy — connecting your tools so nothing falls through the cracks.",
+  bullets: ["API & webhook setup", "Legacy system bridges", "GCC compliance audit"],
+  icon: "network",
+  accent: "black"
+},
+{
+  id: 10,
+  category: "Training & Support",
+  title: "Training &\nSupport",
+  tagline: "We don't ghost post-launch.",
+  description: "Hands-on training, workshops, and ongoing support for teams across UAE and GCC.",
+  bullets: ["WhatsApp API training", "UAE compliance workshops", "Dedicated support"],
+  icon: "graduation-cap",
+  accent: "orange"
+}];
+
+
+// SVG Icons as inline components (Lucide-style, stroke-based)
+const ICON_SVG = {
+  "message-square":
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+    </svg>,
+
+  "shopping-cart":
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="9" cy="21" r="1" /><circle cx="20" cy="21" r="1" />
+      <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
+    </svg>,
+
+  "calendar":
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="3" y="4" width="18" height="18" rx="0" /><line x1="16" y1="2" x2="16" y2="6" /><line x1="8" y1="2" x2="8" y2="6" /><line x1="3" y1="10" x2="21" y2="10" />
+    </svg>,
+
+  "code":
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <polyline points="16 18 22 12 16 6" /><polyline points="8 6 2 12 8 18" />
+    </svg>,
+
+  "globe":
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="12" cy="12" r="10" /><line x1="2" y1="12" x2="22" y2="12" />
+      <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+    </svg>,
+
+  "zap":
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+    </svg>,
+
+  "trending-up":
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <polyline points="23 6 13.5 15.5 8.5 10.5 1 18" /><polyline points="17 6 23 6 23 12" />
+    </svg>,
+
+  "building-2":
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z" /><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2" /><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2" />
+      <path d="M10 6h4" /><path d="M10 10h4" /><path d="M10 14h4" /><path d="M10 18h4" />
+    </svg>,
+
+  "network":
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="16" y="16" width="6" height="6" rx="0" /><rect x="2" y="16" width="6" height="6" rx="0" />
+      <rect x="9" y="2" width="6" height="6" rx="0" /><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3" />
+      <path d="M12 12V8" />
+    </svg>,
+
+  "graduation-cap":
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M22 10v6M2 10l10-5 10 5-10 5z" /><path d="M6 12v5c3 3 9 3 12 0v-5" />
+    </svg>
+
+};
+
+const ACCENT_CONFIG = {
+  orange: { bg: "#F4622A", text: "#F7F7F7", iconBg: "#F7F7F7", iconColor: "#F4622A", tagBg: "#F7F7F7", tagText: "#F4622A", logoBg: "#0A0A0A", bottomBg: "#E8391D" },
+  cyan: { bg: "#00C8F0", text: "#0A0A0A", iconBg: "#0A0A0A", iconColor: "#00C8F0", tagBg: "#0A0A0A", tagText: "#F7F7F7", logoBg: "#F7F7F7", bottomBg: "#00A8CC" },
+  black: { bg: "#0A0A0A", text: "#F7F7F7", iconBg: "#F4622A", iconColor: "#F7F7F7", tagBg: "#F4622A", tagText: "#F7F7F7", logoBg: "#F4622A", bottomBg: "#1a1a1a" }
+};
+
+// Single card component — designed at 800×800, scaled via CSS
+function ServiceCard({ service, tweaks, style }) {
+  const cfg = ACCENT_CONFIG[tweaks.cardStyle === "auto" ? service.accent : tweaks.cardStyle];
+
+  return (
+    <div style={{
+      position: "absolute",
+      inset: 0,
+      background: cfg.bg,
+      display: "flex",
+      flexDirection: "column",
+      overflow: "hidden",
+      fontFamily: "'Space Mono', monospace",
+      ...style
+    }}>
+      {/* Noise texture overlay */}
+      <div style={{
+        position: "absolute", inset: 0, opacity: 0.03,
+        backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")`,
+        pointerEvents: "none"
+      }}></div>
+
+      {/* Top strip */}
+      <div style={{
+        background: cfg.tagBg, color: cfg.tagText,
+        fontFamily: "'Space Mono', monospace",
+        fontSize: "clamp(8px, 1.3vw, 10px)",
+        fontWeight: 700,
+        letterSpacing: "3px",
+        textTransform: "uppercase",
+        padding: "clamp(8px,1.5%,14px) clamp(16px,3%,28px)",
+        borderBottom: "3px solid #0A0A0A",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "space-between"
+      }}>
+        <span>{service.category}</span>
+        <span style={{ opacity: 0.5, letterSpacing: "1px" }}>webifyd.com</span>
+      </div>
+
+      {/* Main content */}
+      <div style={{
+        flex: 1,
+        padding: "clamp(20px,4%,40px)",
+        display: "flex",
+        flexDirection: "column",
+        justifyContent: "space-between",
+        gap: "clamp(10px,1.8%,16px)",
+        overflow: "hidden"
+      }}>
+        {/* Top: Icon + Title + Tagline */}
+        <div style={{ display: "flex", flexDirection: "column", gap: "clamp(10px,1.8%,16px)" }}>
+          {/* Icon */}
+          <div style={{
+            width: "clamp(48px,8%,72px)",
+            height: "clamp(48px,8%,72px)",
+            background: cfg.iconBg,
+            border: "3px solid #0A0A0A",
+            boxShadow: "4px 4px 0 #0A0A0A",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            color: cfg.iconColor,
+            flexShrink: 0
+          }}>
+            <div style={{ width: "55%", height: "55%" }}>
+              {ICON_SVG[service.icon]}
+            </div>
+          </div>
+
+          {/* Title */}
+          <div style={{
+            fontFamily: "'Bricolage Grotesque', sans-serif",
+            fontWeight: 800,
+            fontSize: "clamp(26px,5%,48px)",
+            lineHeight: 0.95,
+            letterSpacing: "-2px",
+            color: cfg.text,
+            whiteSpace: "pre-line"
+          }}>
+            {service.title}
+          </div>
+
+          {/* Tagline */}
+          {tweaks.showTagline &&
+          <div style={{
+            fontFamily: "'Space Mono', monospace",
+            fontSize: "clamp(9px,1.5%,13px)",
+            color: cfg.text,
+            opacity: 0.75,
+            fontStyle: "italic",
+            lineHeight: 1.5,
+            borderLeft: `3px solid ${cfg.text}`,
+            paddingLeft: "clamp(8px,1.2%,12px)"
+          }}>
+              {service.tagline}
+            </div>
+          }
+        </div>
+
+        {/* Bottom: Description + Bullets */}
+        <div style={{ display: "flex", flexDirection: "column", gap: "clamp(8px,1.4%,12px)" }}>
+          {/* Description */}
+          <div style={{
+            fontFamily: "'Space Mono', monospace",
+            fontSize: "clamp(9px,1.4%,12px)",
+            color: cfg.text,
+            opacity: 0.85,
+            lineHeight: 1.7
+          }}>
+            {service.description}
+          </div>
+
+          {/* Bullets */}
+          {tweaks.showBullets &&
+          <div style={{ display: "flex", flexDirection: "column", gap: "clamp(4px,0.7%,7px)" }}>
+              {service.bullets.map((b, i) =>
+            <div key={i} style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "clamp(6px,1%,10px)",
+              fontFamily: "'Space Mono', monospace",
+              fontSize: "clamp(8px,1.3%,11px)",
+              color: cfg.text,
+              opacity: 0.9
+            }}>
+                  <div style={{
+                width: "clamp(6px,1%,8px)",
+                height: "clamp(6px,1%,8px)",
+                background: cfg.text,
+                flexShrink: 0
+              }}></div>
+                  {b}
+                </div>
+            )}
+            </div>
+          }
+        </div>
+      </div>
+
+      {/* Bottom bar */}
+      <div style={{
+        background: cfg.bottomBg,
+        borderTop: "3px solid #0A0A0A",
+        padding: "clamp(10px,1.8%,18px) clamp(16px,3%,28px)",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "space-between"
+      }}>
+        <div style={{
+          background: cfg.logoBg,
+          padding: "clamp(4px,0.7%,8px) clamp(10px,1.8%,16px)",
+          border: "2px solid #0A0A0A"
+        }}>
+          <img
+            src={window.__resources && window.__resources.logoMain ? window.__resources.logoMain : "assets/logo-main.svg"}
+            alt="Webifyd"
+            style={{
+              height: "clamp(14px,2.2%,22px)",
+              filter: cfg.logoBg === "#F7F7F7" ? "none" : "invert(1) brightness(2)",
+              display: "block", objectFit: "scale-down"
+            }} />
+          
+        </div>
+        <div style={{
+          fontFamily: "'Space Mono', monospace",
+          fontSize: "clamp(7px,1.1%,10px)",
+          color: cfg.text,
+          opacity: 0.7,
+          letterSpacing: "2px",
+          textTransform: "uppercase"
+        }}>
+          AI · WHATSAPP · WEB
+        </div>
+      </div>
+    </div>);
+
+}
+
+function App() {
+  const { useTweaks, TweaksPanel, TweakSection, TweakRadio, TweakToggle } = window;
+  const [tweaks, setTweak] = useTweaks(TWEAK_DEFAULTS);
+  const [lightbox, setLightbox] = useState(null);
+
+  return (
+    <>
+      <div className="page-header">
+        <div>
+          <div className="page-title">WhatsApp Catalogue Cards</div>
+          <div className="page-subtitle">10 services · 800 × 800 px · Webifyd Technology</div>
+        </div>
+        <img src={window.__resources && window.__resources.logoMain ? window.__resources.logoMain : "assets/logo-main.svg"} alt="Webifyd" className="logo-header" />
+      </div>
+
+      <div className="grid-wrapper">
+        <div className="section-label">Click any card to preview full-size</div>
+        <div className="cards-grid">
+          {SERVICES.map((svc) =>
+          <div key={svc.id} className="card-outer" onClick={() => setLightbox(svc)}>
+              <div className="card-wrapper">
+                <ServiceCard service={svc} tweaks={tweaks} />
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Lightbox */}
+      {lightbox &&
+      <div className="lightbox-overlay" onClick={() => setLightbox(null)}>
+          <div className="lightbox-inner" onClick={(e) => e.stopPropagation()}>
+            <button className="lightbox-close" onClick={() => setLightbox(null)}>✕ CLOSE</button>
+            <div style={{ width: "100%", height: "100%", border: "3px solid #0A0A0A", boxShadow: "10px 10px 0 #0A0A0A", position: "relative", overflow: "hidden" }}>
+              <ServiceCard service={lightbox} tweaks={tweaks} />
+            </div>
+            <div className="lightbox-label">{lightbox.category} — 800 × 800 px</div>
+          </div>
+        </div>
+      }
+
+      {/* Tweaks Panel */}
+      <TweaksPanel>
+        <TweakSection label="Card Style">
+          <TweakRadio
+            label="Colour Theme"
+            value={tweaks.cardStyle}
+            options={[
+            { label: "Auto", value: "auto" },
+            { label: "Orange", value: "orange" },
+            { label: "Cyan", value: "cyan" },
+            { label: "Black", value: "black" }]
+            }
+            onChange={(v) => setTweak("cardStyle", v)} />
+          
+        </TweakSection>
+        <TweakSection label="Content">
+          <TweakToggle
+            label="Show Tagline"
+            value={tweaks.showTagline}
+            onChange={(v) => setTweak("showTagline", v)} />
+          
+          <TweakToggle
+            label="Show Bullet Points"
+            value={tweaks.showBullets}
+            onChange={(v) => setTweak("showBullets", v)} />
+          
+        </TweakSection>
+      </TweaksPanel>
+    </>);
+
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+
+</body>
+</html>

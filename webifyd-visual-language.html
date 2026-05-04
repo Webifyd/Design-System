@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Webifyd — Visual Language System</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #0A0A0A;
+    --white: #F7F7F7;
+    --yellow: #F4622A;      /* Webifyd Orange — primary */
+    --electric: #00C8F0;    /* Webifyd Cyan — signal */
+    --red: #E8391D;         /* Deep Orange — alert */
+    --blue: #00A8CC;        /* Deep Cyan — trust */
+    --orange: #F4622A;      /* Same as primary orange */
+    --purple: #4A5568;      /* Steel Grey — wordmark/neutral */
+    --border: 3px solid var(--black);
+    --border-thick: 5px solid var(--black);
+    --shadow: 5px 5px 0px var(--black);
+    --shadow-lg: 8px 8px 0px var(--black);
+    --shadow-xl: 12px 12px 0px var(--black);
+    --font-display: 'Bricolage Grotesque', sans-serif;
+    --font-mono: 'Space Mono', monospace;
+    --font-serif: 'Instrument Serif', serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--white);
+    color: var(--black);
+    font-family: var(--font-display);
+    overflow-x: hidden;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    background: var(--yellow); /* Webifyd Orange */
+    border-bottom: var(--border-thick);
+    padding: 60px 60px 80px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -40px; right: -40px;
+    width: 300px; height: 300px;
+    border-radius: 50%;
+    background: var(--electric);
+    border: var(--border-thick);
+    opacity: 0.6;
+  }
+
+  .hero-tag {
+    display: inline-block;
+    background: var(--black);
+    color: var(--white);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 3px;
+    padding: 6px 14px;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+  }
+
+  .hero h1 {
+    font-size: clamp(48px, 8vw, 96px);
+    font-weight: 800;
+    line-height: 0.95;
+    letter-spacing: -3px;
+    max-width: 900px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .hero h1 em {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-weight: 400;
+  }
+
+  .hero-sub {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    margin-top: 28px;
+    max-width: 500px;
+    line-height: 1.7;
+    position: relative;
+    z-index: 1;
+  }
+
+  .version-badge {
+    position: absolute;
+    bottom: 30px; right: 60px;
+    background: var(--black);
+    color: var(--white);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    padding: 8px 16px;
+    transform: rotate(-2deg);
+  }
+
+  /* ── SECTIONS ── */
+  section {
+    padding: 80px 60px;
+    border-bottom: var(--border-thick);
+  }
+
+  .section-label {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 48px;
+  }
+
+  .section-num {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    background: var(--black);
+    color: var(--white);
+    padding: 4px 10px;
+    letter-spacing: 2px;
+  }
+
+  .section-title {
+    font-size: 13px;
+    font-family: var(--font-mono);
+    letter-spacing: 4px;
+    text-transform: uppercase;
+  }
+
+  h2 {
+    font-size: clamp(36px, 5vw, 64px);
+    font-weight: 800;
+    letter-spacing: -2px;
+    line-height: 1;
+    margin-bottom: 16px;
+  }
+
+  h2 em {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-weight: 400;
+  }
+
+  .section-desc {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 1.8;
+    max-width: 520px;
+    opacity: 0.7;
+    margin-bottom: 56px;
+  }
+
+  /* ── COLOURS ── */
+  .colour-section { background: var(--black); color: var(--white); }
+  .colour-section .section-num { background: var(--yellow); color: var(--white); }
+  .colour-section .section-title { color: var(--white); }
+  .colour-section h2 { color: var(--white); }
+  .colour-section .section-desc { color: rgba(245,240,232,0.6); }
+
+  .colours-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 0;
+    border: var(--border-thick);
+    border-color: #333;
+  }
+
+  .colour-swatch {
+    aspect-ratio: 1;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    border: 2px solid #333;
+    position: relative;
+    cursor: pointer;
+    transition: transform 0.15s;
+  }
+
+  .colour-swatch:hover { transform: scale(1.04); z-index: 2; }
+
+  .swatch-name {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+  }
+
+  .swatch-hex {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    opacity: 0.7;
+  }
+
+  .swatch-role {
+    position: absolute;
+    top: 14px; left: 14px;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    background: rgba(0,0,0,0.25);
+    padding: 3px 8px;
+    backdrop-filter: blur(4px);
+  }
+
+  /* ── TYPOGRAPHY ── */
+  .type-showcase { display: flex; flex-direction: column; gap: 48px; }
+
+  .type-block {
+    border: var(--border);
+    padding: 40px;
+    box-shadow: var(--shadow-lg);
+    background: var(--white);
+    position: relative;
+  }
+
+  .type-meta {
+    position: absolute;
+    top: -1px; right: 20px;
+    background: var(--black);
+    color: var(--white);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    padding: 5px 12px;
+    letter-spacing: 2px;
+  }
+
+  .type-block h3 {
+    font-size: clamp(40px, 6vw, 80px);
+    font-weight: 800;
+    letter-spacing: -3px;
+    line-height: 0.9;
+  }
+
+  .type-block h3 em {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-weight: 400;
+  }
+
+  .type-block .body-sample {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    line-height: 1.8;
+    max-width: 600px;
+    margin-top: 16px;
+  }
+
+  .type-block .display-serif {
+    font-family: var(--font-serif);
+    font-size: clamp(32px, 4vw, 56px);
+    font-style: italic;
+    line-height: 1.1;
+  }
+
+  .type-spec {
+    display: flex;
+    gap: 24px;
+    margin-top: 20px;
+    flex-wrap: wrap;
+  }
+
+  .spec-pill {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 2px;
+    border: 2px solid var(--black);
+    padding: 4px 12px;
+    text-transform: uppercase;
+  }
+
+  /* ── COMPONENTS ── */
+  .components-section { background: #F0EBE0; }
+
+  .components-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 32px;
+  }
+
+  .comp-card {
+    border: var(--border-thick);
+    background: var(--white);
+    box-shadow: var(--shadow-xl);
+    overflow: hidden;
+  }
+
+  .comp-header {
+    background: var(--black);
+    color: var(--white);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 3px;
+    padding: 10px 20px;
+    text-transform: uppercase;
+  }
+
+  .comp-body { padding: 28px; }
+
+  /* Buttons */
+  .btn-showcase { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+
+  .btn {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 14px;
+    padding: 12px 24px;
+    border: var(--border-thick);
+    cursor: pointer;
+    transition: transform 0.1s, box-shadow 0.1s;
+    letter-spacing: -0.3px;
+    text-decoration: none;
+    display: inline-block;
+  }
+
+  .btn:hover { transform: translate(-3px, -3px); }
+  .btn:active { transform: translate(0,0); box-shadow: none !important; }
+
+  .btn-primary { background: var(--yellow); color: var(--white); box-shadow: var(--shadow); }
+  .btn-electric { background: var(--electric); color: var(--black); box-shadow: var(--shadow); }
+  .btn-danger { background: var(--red); color: var(--white); box-shadow: var(--shadow); }
+  .btn-ghost { background: transparent; color: var(--black); box-shadow: var(--shadow); }
+  .btn-dark { background: var(--black); color: var(--white); box-shadow: 5px 5px 0 #555; }
+
+  /* Cards */
+  .card-demo {
+    border: var(--border-thick);
+    box-shadow: var(--shadow-xl);
+    background: var(--white);
+    overflow: hidden;
+  }
+
+  .card-demo-accent {
+    height: 8px;
+    background: var(--electric);
+  }
+
+  .card-demo-body { padding: 24px; }
+
+  .card-demo-tag {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    background: var(--yellow);
+    color: white;
+    border: 2px solid var(--black);
+    padding: 3px 10px;
+    display: inline-block;
+    margin-bottom: 16px;
+  }
+
+  .card-demo h4 {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    margin-bottom: 8px;
+  }
+
+  .card-demo p {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.7;
+    opacity: 0.7;
+  }
+
+  /* Badges */
+  .badge-showcase { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+
+  .badge {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 5px 14px;
+    border: 2px solid var(--black);
+    font-weight: 700;
+  }
+
+  .badge-yellow { background: var(--yellow); color: white; }
+  .badge-green { background: var(--electric); color: var(--black); }
+  .badge-red { background: var(--red); color: white; }
+  .badge-blue { background: var(--blue); color: white; }
+  .badge-orange { background: #FF8C5A; color: var(--black); }
+
+  /* Input */
+  .input-demo {
+    border: var(--border-thick);
+    box-shadow: var(--shadow);
+    padding: 14px 18px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    width: 100%;
+    background: var(--white);
+    outline: none;
+    transition: box-shadow 0.15s, transform 0.15s;
+  }
+
+  .input-demo:focus {
+    box-shadow: var(--shadow-lg);
+    transform: translate(-2px, -2px);
+  }
+
+  .input-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    display: block;
+    font-weight: 700;
+  }
+
+  /* ── VOICE ── */
+  .voice-section { background: var(--black); color: var(--white); }
+  .voice-section .section-num { background: var(--yellow); color: var(--white); }
+  .voice-section .section-title { color: rgba(255,255,255,0.7); }
+  .voice-section h2 { color: var(--white); }
+  .voice-section .section-desc { color: rgba(255,255,255,0.6); }
+
+  .voice-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 24px;
+  }
+
+  .voice-card {
+    border: 3px solid rgba(255,255,255,0.3);
+    padding: 32px;
+    position: relative;
+    transition: border-color 0.2s, background 0.2s;
+  }
+
+  .voice-card:hover {
+    border-color: var(--electric);
+    background: rgba(255,255,255,0.05);
+  }
+
+  .voice-icon {
+    font-size: 28px;
+    margin-bottom: 16px;
+    display: block;
+  }
+
+  .voice-card h4 {
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    margin-bottom: 12px;
+  }
+
+  .voice-before-after {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    border: 2px solid rgba(255,255,255,0.2);
+    margin-top: 16px;
+  }
+
+  .voice-before, .voice-after {
+    padding: 14px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    line-height: 1.6;
+  }
+
+  .voice-before {
+    background: rgba(255,59,59,0.15);
+    border-right: 2px solid rgba(255,255,255,0.2);
+  }
+
+  .voice-after { background: rgba(0,255,133,0.1); }
+
+  .voice-label {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    opacity: 0.5;
+    margin-bottom: 8px;
+    display: block;
+  }
+
+  /* ── MOTION ── */
+  .motion-section { background: var(--black); color: var(--white); }
+  .motion-section .section-num { background: var(--electric); color: var(--black); }
+  .motion-section .section-title { color: rgba(255,255,255,0.5); }
+  .motion-section h2 { color: var(--white); }
+  .motion-section .section-desc { color: rgba(255,255,255,0.5); }
+
+  .motion-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 24px;
+  }
+
+  .motion-demo {
+    border: 2px solid #333;
+    padding: 40px 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+  }
+
+  .motion-box {
+    width: 64px;
+    height: 64px;
+    background: var(--yellow);
+    border: 2px solid #666;
+  }
+
+  .motion-box.bounce { animation: brutoBounce 1.2s ease-in-out infinite; }
+  .motion-box.slide { animation: brutoSlide 1.5s ease-in-out infinite; }
+  .motion-box.pulse { animation: brutoPulse 1s ease-in-out infinite; background: var(--electric); }
+  .motion-box.shake { animation: brutoShake 0.8s ease-in-out infinite; background: var(--red); }
+
+  @keyframes brutoBounce {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-20px) rotate(5deg); }
+  }
+
+  @keyframes brutoSlide {
+    0%, 100% { transform: translateX(-12px); }
+    50% { transform: translateX(12px); }
+  }
+
+  @keyframes brutoPulse {
+    0%, 100% { transform: scale(1); box-shadow: 0 0 0 rgba(0,255,133,0); }
+    50% { transform: scale(1.15); box-shadow: 0 0 20px rgba(0,255,133,0.4); }
+  }
+
+  @keyframes brutoShake {
+    0%, 100% { transform: rotate(-4deg); }
+    50% { transform: rotate(4deg); }
+  }
+
+  .motion-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.5);
+    text-align: center;
+  }
+
+  .motion-spec {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    color: var(--electric);
+    text-align: center;
+  }
+
+  /* ── SPACING ── */
+  .spacing-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 24px;
+    flex-wrap: wrap;
+    margin-top: 40px;
+  }
+
+  .spacing-block-wrap { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+
+  .spacing-block {
+    background: var(--yellow);
+    border: var(--border);
+    width: 100%;
+  }
+
+  .spacing-val {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 2px;
+    font-weight: 700;
+  }
+
+  /* ── ICONOGRAPHY ── */
+  .icon-note {
+    border: var(--border-thick);
+    background: var(--electric);
+    box-shadow: var(--shadow-lg);
+    padding: 28px 32px;
+    display: inline-flex;
+    gap: 20px;
+    align-items: flex-start;
+    max-width: 540px;
+    margin-top: 32px;
+  }
+
+  .icon-note-icon { font-size: 28px; flex-shrink: 0; }
+  .icon-note p { font-family: var(--font-mono); font-size: 12px; line-height: 1.7; }
+
+  /* ── DO / DON'T ── */
+  .rules-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+    margin-top: 40px;
+  }
+
+  @media (max-width: 640px) { .rules-grid { grid-template-columns: 1fr; } }
+
+  .rule-col { display: flex; flex-direction: column; gap: 16px; }
+
+  .rule-header {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    font-weight: 700;
+    padding: 10px 16px;
+    border: var(--border-thick);
+  }
+
+  .rule-header.do { background: var(--electric); }
+  .rule-header.dont { background: var(--red); color: white; }
+
+  .rule-item {
+    border: var(--border);
+    padding: 16px 20px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.6;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    box-shadow: var(--shadow);
+  }
+
+  .rule-item.do { background: rgba(0,255,133,0.06); }
+  .rule-item.dont { background: rgba(255,59,59,0.06); }
+
+  /* ── FOOTER ── */
+  .footer {
+    background: var(--black);
+    color: var(--white);
+    padding: 60px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 40px;
+  }
+
+  .footer-brand {
+    font-size: 48px;
+    font-weight: 800;
+    letter-spacing: -3px;
+    line-height: 1;
+  }
+
+  .footer-brand em {
+    font-family: var(--font-serif);
+    font-style: italic;
+    color: var(--electric);
+  }
+
+  .footer-meta {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    line-height: 2;
+    opacity: 0.4;
+    text-align: right;
+  }
+
+  /* Scroll reveal */
+  .reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.5s ease, transform 0.5s ease;
+  }
+  .reveal.visible { opacity: 1; transform: none; }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-tag">Design System v1.0</div>
+  <h1>Webifyd<br><em>Visual Language</em></h1>
+  <p class="hero-sub">A design system for a company that takes its work seriously<br>but not itself. Neo-brutalist. Unapologetically bold.<br>Professionally ridiculous.</p>
+  <div class="version-badge">WEBIFYD / 2025</div>
+</div>
+
+<!-- PHILOSOPHY -->
+<section class="reveal">
+  <div class="section-label">
+    <span class="section-num">01</span>
+    <span class="section-title">Philosophy</span>
+  </div>
+  <h2>Loud enough to be<br><em>taken seriously</em></h2>
+  <p class="section-desc">We build serious technology. We don't do serious aesthetics. The philosophy: raw, structural honesty from neo-brutalism — no fake gradients, no soft-landing design that whispers. Combined with a personality that knows the best sales tool is a smirk.</p>
+
+  <div class="rules-grid">
+    <div class="rule-col">
+      <div class="rule-header do">✓ WE ARE</div>
+      <div class="rule-item do">✔ &nbsp; Bold, direct, chunky — border-first design</div>
+      <div class="rule-item do">✔ &nbsp; Humorous without being unprofessional</div>
+      <div class="rule-item do">✔ &nbsp; High contrast, high legibility</div>
+      <div class="rule-item do">✔ &nbsp; Systematically inconsistent (intentionally)</div>
+      <div class="rule-item do">✔ &nbsp; Using monospace for data, display for impact</div>
+    </div>
+    <div class="rule-col">
+      <div class="rule-header dont">✗ WE ARE NOT</div>
+      <div class="rule-item dont">✖ &nbsp; Gradient-heavy SaaS purple & white</div>
+      <div class="rule-item dont">✖ &nbsp; "Clean minimal" with nothing to say</div>
+      <div class="rule-item dont">✖ &nbsp; Corporate stock-photo energy</div>
+      <div class="rule-item dont">✖ &nbsp; Helvetica-on-white-background tech bros</div>
+      <div class="rule-item dont">✖ &nbsp; Rounded corners trying to look friendly</div>
+    </div>
+  </div>
+</section>
+
+<!-- COLOURS -->
+<section class="colour-section reveal">
+  <div class="section-label">
+    <span class="section-num">02</span>
+    <span class="section-title">Colour System</span>
+  </div>
+  <h2>No muted tones.<br><em>No apologies.</em></h2>
+  <p class="section-desc">Each colour has a job. Webifyd Orange is the anchor — energetic, warm, action-driven. Webifyd Cyan is the signal — tech-forward, sharp, trustworthy. Black closes everything down. Steel Grey grounds the wordmark. Use them with intent, not decoration.</p>
+
+  <div class="colours-grid">
+    <div class="colour-swatch" style="background:#F4622A;color:#fff">
+      <span class="swatch-role">Primary</span>
+      <span class="swatch-name">WEBIFYD ORANGE</span>
+      <span class="swatch-hex">#F4622A</span>
+    </div>
+    <div class="colour-swatch" style="background:#00C8F0;color:#0A0A0A">
+      <span class="swatch-role" style="color:#0A0A0A">Signal</span>
+      <span class="swatch-name">WEBIFYD CYAN</span>
+      <span class="swatch-hex">#00C8F0</span>
+    </div>
+    <div class="colour-swatch" style="background:#E8391D;color:#fff">
+      <span class="swatch-role">Alert</span>
+      <span class="swatch-name">DEEP ORANGE</span>
+      <span class="swatch-hex">#E8391D</span>
+    </div>
+    <div class="colour-swatch" style="background:#00A8CC;color:#fff">
+      <span class="swatch-role">Trust</span>
+      <span class="swatch-name">DEEP CYAN</span>
+      <span class="swatch-hex">#00A8CC</span>
+    </div>
+    <div class="colour-swatch" style="background:#FF8C5A;color:#0A0A0A">
+      <span class="swatch-role" style="color:#0A0A0A">Tint</span>
+      <span class="swatch-name">LIGHT ORANGE</span>
+      <span class="swatch-hex">#FF8C5A</span>
+    </div>
+    <div class="colour-swatch" style="background:#4A5568;color:#fff">
+      <span class="swatch-role">Neutral</span>
+      <span class="swatch-name">STEEL GREY</span>
+      <span class="swatch-hex">#4A5568</span>
+    </div>
+    <div class="colour-swatch" style="background:#0A0A0A;color:#F7F7F7">
+      <span class="swatch-role" style="color:#999">Structure</span>
+      <span class="swatch-name">VOID BLACK</span>
+      <span class="swatch-hex">#0A0A0A</span>
+    </div>
+    <div class="colour-swatch" style="background:#F7F7F7;color:#0A0A0A;border:2px solid #ccc">
+      <span class="swatch-role" style="color:#0A0A0A">Canvas</span>
+      <span class="swatch-name">CLEAN WHITE</span>
+      <span class="swatch-hex">#F7F7F7</span>
+    </div>
+  </div>
+</section>
+
+<!-- TYPOGRAPHY -->
+<section class="reveal">
+  <div class="section-label">
+    <span class="section-num">03</span>
+    <span class="section-title">Typography</span>
+  </div>
+  <h2>Three fonts.<br><em>Three jobs.</em></h2>
+  <p class="section-desc">Display for screaming. Mono for credibility. Serif italic for the moments we want to sound like we went to art school. Don't mix them randomly — each has a defined role.</p>
+
+  <div class="type-showcase">
+    <div class="type-block">
+      <div class="type-meta">DISPLAY — BRICOLAGE GROTESQUE</div>
+      <h3>We build the internet<br><em>so you don't have to</em></h3>
+      <div class="type-spec">
+        <span class="spec-pill">Headlines</span>
+        <span class="spec-pill">CTAs</span>
+        <span class="spec-pill">UI Labels</span>
+        <span class="spec-pill">800 weight</span>
+        <span class="spec-pill">−2px tracking</span>
+      </div>
+    </div>
+
+    <div class="type-block">
+      <div class="type-meta">EDITORIAL ITALIC — INSTRUMENT SERIF</div>
+      <div class="display-serif">The kind of agency that actually delivers.<br>Surprisingly.</div>
+      <div class="type-spec">
+        <span class="spec-pill">Pull Quotes</span>
+        <span class="spec-pill">Taglines</span>
+        <span class="spec-pill">Contrast Moments</span>
+        <span class="spec-pill">Italic only</span>
+      </div>
+    </div>
+
+    <div class="type-block">
+      <div class="type-meta">MONO — SPACE MONO</div>
+      <div class="body-sample">
+        Use for: body copy, data, technical specs, labels, fine print.<br>
+        Monospace says "we are technical people who checked the logs."<br>
+        It also makes your pricing tables look like you mean business.<br>
+        Font-size: 13–15px. Line-height: 1.7–1.85. Always.
+      </div>
+      <div class="type-spec">
+        <span class="spec-pill">Body</span>
+        <span class="spec-pill">Labels</span>
+        <span class="spec-pill">Code</span>
+        <span class="spec-pill">Data</span>
+        <span class="spec-pill">13–15px</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COMPONENTS -->
+<section class="components-section reveal">
+  <div class="section-label">
+    <span class="section-num">04</span>
+    <span class="section-title">Components</span>
+  </div>
+  <h2>Built to be<br><em>pressed hard.</em></h2>
+  <p class="section-desc">Every component has a border. Every interactive element has a shadow that shifts on press. It should feel like pushing a real button, not tapping on glass.</p>
+
+  <div class="components-grid">
+    <!-- Buttons -->
+    <div class="comp-card">
+      <div class="comp-header">Buttons</div>
+      <div class="comp-body">
+        <div class="btn-showcase">
+          <button class="btn btn-primary">Get Started</button>
+          <button class="btn btn-electric">It's Working ✓</button>
+          <button class="btn btn-danger">Delete Everything</button>
+          <button class="btn btn-ghost">Maybe Later</button>
+          <button class="btn btn-dark">Deploy</button>
+        </div>
+        <p style="font-family:var(--font-mono);font-size:11px;margin-top:20px;opacity:0.6;line-height:1.6">
+          Hover: −3px translate. Active: snap back.<br>Border: 3px solid black. No border-radius.
+        </p>
+      </div>
+    </div>
+
+    <!-- Badges -->
+    <div class="comp-card">
+      <div class="comp-header">Badges & Tags</div>
+      <div class="comp-body">
+        <div class="badge-showcase">
+          <span class="badge badge-yellow">New</span>
+          <span class="badge badge-green">Live</span>
+          <span class="badge badge-red">Urgent</span>
+          <span class="badge badge-blue">Beta</span>
+          <span class="badge badge-orange">Hot</span>
+          <span class="badge" style="background:var(--black);color:white">API</span>
+        </div>
+        <p style="font-family:var(--font-mono);font-size:11px;margin-top:20px;opacity:0.6;line-height:1.6">
+          Space Mono. ALL CAPS. 2px border.<br>Never rounded. Padding: 5px 14px.
+        </p>
+      </div>
+    </div>
+
+    <!-- Card -->
+    <div class="comp-card">
+      <div class="comp-header">Content Card</div>
+      <div class="comp-body">
+        <div class="card-demo">
+          <div class="card-demo-accent" style="background:var(--electric)"></div>
+          <div class="card-demo-body">
+            <span class="card-demo-tag">WhatsApp API</span>
+            <h4>Messages that actually get read</h4>
+            <p>Unlike that email you sent in 2022 that's still "unread". We integrate WhatsApp Business API so your clients respond.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Input -->
+    <div class="comp-card">
+      <div class="comp-header">Form Input</div>
+      <div class="comp-body">
+        <label class="input-label">Your Domain</label>
+        <input class="input-demo" type="text" placeholder="yourbusiness.com" />
+        <p style="font-family:var(--font-mono);font-size:11px;margin-top:16px;opacity:0.6;line-height:1.6">
+          Focus: lifts −2px, shadow deepens.<br>No border-radius. Ever. 3px border.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- VOICE -->
+<section class="voice-section reveal">
+  <div class="section-label">
+    <span class="section-num">05</span>
+    <span class="section-title">Tone of Voice</span>
+  </div>
+  <h2>Smart enough to joke.<br><em>Honest enough to deliver.</em></h2>
+  <p class="section-desc">The brand voice is a senior developer who's also secretly funny at dinner parties. Never sarcastic to the client. Always self-aware. Humour is in the copy, not the work quality.</p>
+
+  <div class="voice-grid">
+    <div class="voice-card">
+      <span class="voice-icon">💬</span>
+      <h4>Headlines</h4>
+      <div class="voice-before-after">
+        <div class="voice-before">
+          <span class="voice-label">❌ Generic</span>
+          "We provide end-to-end digital solutions for your business."
+        </div>
+        <div class="voice-after">
+          <span class="voice-label">✓ Webifyd</span>
+          "We build the internet bits your business needs. The ones that actually work."
+        </div>
+      </div>
+    </div>
+
+    <div class="voice-card">
+      <span class="voice-icon">📧</span>
+      <h4>CTAs</h4>
+      <div class="voice-before-after">
+        <div class="voice-before">
+          <span class="voice-label">❌ Generic</span>
+          "Submit your enquiry today."
+        </div>
+        <div class="voice-after">
+          <span class="voice-label">✓ Webifyd</span>
+          "Let's talk. We promise not to pitch you for 20 minutes first."
+        </div>
+      </div>
+    </div>
+
+    <div class="voice-card">
+      <span class="voice-icon">⚡</span>
+      <h4>Error States</h4>
+      <div class="voice-before-after">
+        <div class="voice-before">
+          <span class="voice-label">❌ Generic</span>
+          "An error has occurred. Please try again."
+        </div>
+        <div class="voice-after">
+          <span class="voice-label">✓ Webifyd</span>
+          "Something broke. Not your fault. Probably. Try again?"
+        </div>
+      </div>
+    </div>
+
+    <div class="voice-card">
+      <span class="voice-icon">🎯</span>
+      <h4>Value Props</h4>
+      <div class="voice-before-after">
+        <div class="voice-before">
+          <span class="voice-label">❌ Generic</span>
+          "Fast turnaround and competitive pricing."
+        </div>
+        <div class="voice-after">
+          <span class="voice-label">✓ Webifyd</span>
+          "Shipped fast. Priced fairly. Guaranteed to not disappear after launch."
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MOTION -->
+<section class="motion-section reveal">
+  <div class="section-label">
+    <span class="section-num">06</span>
+    <span class="section-title">Motion Principles</span>
+  </div>
+  <h2>Move with<br><em>purpose.</em></h2>
+  <p class="section-desc">Motion should feel physical, not magical. Things bounce, snap, slide — like real objects. No easing that takes longer than 300ms. No float animations that look like a spa website.</p>
+
+  <div class="motion-grid">
+    <div class="motion-demo">
+      <div class="motion-box bounce"></div>
+      <div class="motion-label">Bounce</div>
+      <div class="motion-spec">ease-in-out / 1.2s<br>For: success states, loading</div>
+    </div>
+    <div class="motion-demo">
+      <div class="motion-box slide"></div>
+      <div class="motion-label">Slide</div>
+      <div class="motion-spec">ease-in-out / 1.5s<br>For: carousels, transitions</div>
+    </div>
+    <div class="motion-demo">
+      <div class="motion-box pulse"></div>
+      <div class="motion-label">Pulse</div>
+      <div class="motion-spec">ease-in-out / 1s<br>For: live indicators, CTAs</div>
+    </div>
+    <div class="motion-demo">
+      <div class="motion-box shake"></div>
+      <div class="motion-label">Shake</div>
+      <div class="motion-spec">ease-in-out / 0.8s<br>For: errors, warnings</div>
+    </div>
+  </div>
+</section>
+
+<!-- SPACING -->
+<section class="reveal">
+  <div class="section-label">
+    <span class="section-num">07</span>
+    <span class="section-title">Spacing Scale</span>
+  </div>
+  <h2>Space is<br><em>not decoration.</em></h2>
+  <p class="section-desc">8px base unit. Everything is a multiple of 8. When in doubt, add more space — brutalist design breathes through whitespace, not decoration.</p>
+
+  <div class="spacing-row">
+    <div class="spacing-block-wrap">
+      <div class="spacing-block" style="height:8px;width:80px"></div>
+      <span class="spacing-val">8px</span>
+    </div>
+    <div class="spacing-block-wrap">
+      <div class="spacing-block" style="height:16px;width:80px"></div>
+      <span class="spacing-val">16px</span>
+    </div>
+    <div class="spacing-block-wrap">
+      <div class="spacing-block" style="height:24px;width:80px"></div>
+      <span class="spacing-val">24px</span>
+    </div>
+    <div class="spacing-block-wrap">
+      <div class="spacing-block" style="height:32px;width:80px"></div>
+      <span class="spacing-val">32px</span>
+    </div>
+    <div class="spacing-block-wrap">
+      <div class="spacing-block" style="height:48px;width:80px"></div>
+      <span class="spacing-val">48px</span>
+    </div>
+    <div class="spacing-block-wrap">
+      <div class="spacing-block" style="height:64px;width:80px"></div>
+      <span class="spacing-val">64px</span>
+    </div>
+    <div class="spacing-block-wrap">
+      <div class="spacing-block" style="height:80px;width:80px;background:var(--electric)"></div>
+      <span class="spacing-val">80px</span>
+    </div>
+  </div>
+
+  <div class="icon-note">
+    <span class="icon-note-icon">⚠️</span>
+    <p>Borders count as visual space. A 3px black border is structural — it replaces the need for subtle shadows or dividers. Use thick borders to separate, not colour alone.</p>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div>
+    <div class="footer-brand">Webifyd<br><em>Technology LLC</em></div>
+  </div>
+  <div class="footer-meta">
+    Visual Language System v1.0<br>
+    Dubai, UAE — 2025<br>
+    Neo-Brutalism + Humour-Infused Professional<br>
+    For internal use & design direction
+  </div>
+</footer>
+
+<script>
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.08 });
+  reveals.forEach(r => observer.observe(r));
+</script>
+</body>
+</html>
