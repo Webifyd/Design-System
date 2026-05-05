@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Webifyd — WhatsApp Catalogue Cards</title>
-<meta name="ext-resource-dependency" content="assets/logo-main.svg" data-resource-id="logoMain" />
+<meta name="ext-resource-dependency" content="Assets/logo/logo-main.svg" data-resource-id="logoMain" />
 
 <template id="__bundler_thumbnail" data-bg-color="#F7F7F7">
   <svg viewBox="0 0 800 800" xmlns="http://www.w3.org/2000/svg">
@@ -28,15 +28,52 @@
 <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
 <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
 <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" integrity="sha512-BNaRQnYJYiPSqHHDb58B0yaPfCu+Wgds8Gp/gU33kqBtgNS4tSPHuGibyoeqMV/TJlSKda6FXzoEyYGjTe+vXA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script>
+  // Test if scripts are loading
+  window.addEventListener('load', function() {
+    console.log('Page loaded');
+    console.log('React available:', !!window.React);
+    console.log('ReactDOM available:', !!window.ReactDOM);
+    console.log('Babel available:', !!window.Babel);
+    
+    if (!window.React) {
+      console.error('React not loaded - check network or CDN');
+      console.error('Common issues:');
+      console.error('1. Opening file:// URL - browsers block external scripts');
+      console.error('2. Network/firewall blocking CDN');
+      console.error('3. Ad blocker blocking unpkg.com');
+      
+      document.getElementById('root').innerHTML = 
+        '<div style="padding: 40px; background: #ffcccc; border: 2px solid red; margin: 20px; font-family: sans-serif;">' +
+        '<h3>⚠️ Error: React not loaded</h3>' +
+        '<p><strong>Common causes:</strong></p>' +
+        '<ul>' +
+        '<li>Opening as file:// URL - browsers block external scripts</li>' +
+        '<li>Network/firewall blocking CDN (unpkg.com)</li>' +
+        '<li>Ad blocker blocking unpkg.com</li>' +
+        '</ul>' +
+        '<p><strong>Solutions:</strong></p>' +
+        '<ul>' +
+        '<li>Serve from a local web server (e.g., <code>python -m http.server</code>)</li>' +
+        '<li>Download React/Babel scripts locally</li>' +
+        '<li>Check browser console for detailed errors</li>' +
+        '</ul>' +
+        '</div>';
+    } else {
+      console.log('All scripts loaded successfully');
+    }
+  });
+</script>
 <style>
   @font-face {
     font-family: 'Bricolage Grotesque';
-    src: url('fonts/BricolageGrotesque-VariableFont_opsz_wdth_wght.ttf') format('truetype');
+    src: url('fonts/Bricolage_Grotesque/BricolageGrotesque-VariableFont_opsz,wdth,wght.ttf') format('truetype');
     font-weight: 100 900;
   }
   @font-face {
     font-family: 'Space Mono';
-    src: url('fonts/SpaceMono-Regular.ttf') format('truetype');
+    src: url('fonts/Space_Mono/SpaceMono-Regular.ttf') format('truetype');
     font-weight: 400;
   }
 
@@ -57,6 +94,17 @@
     background: #F7F7F7;
     font-family: 'Space Mono', monospace;
     min-height: 100vh;
+    margin: 0;
+    padding: 0;
+  }
+  
+  /* Debug styles to ensure elements are visible */
+  #root {
+    min-height: 100vh;
+  }
+  
+  .debug-border {
+    border: 1px solid red !important;
   }
 
   .page-header {
@@ -66,6 +114,8 @@
     align-items: center;
     justify-content: space-between;
     background: var(--white);
+    position: relative;
+    z-index: 1;
   }
 
   .page-title {
@@ -93,6 +143,8 @@
     padding: 40px 48px 80px;
     max-width: 1440px;
     margin: 0 auto;
+    position: relative;
+    z-index: 2;
   }
 
   .section-label {
@@ -126,6 +178,16 @@
     overflow: hidden;
   }
 
+  /* Grid thumbnail: internal 800x800 canvas, scaled to fit */
+  .card-canvas {
+    width: 800px;
+    height: 800px;
+    position: absolute;
+    top: 0;
+    left: 0;
+    transform-origin: top left;
+  }
+
   /* LIGHTBOX */
   .lightbox-overlay {
     position: fixed;
@@ -140,8 +202,25 @@
 
   .lightbox-inner {
     position: relative;
-    width: min(600px, 90vw);
-    aspect-ratio: 1;
+    /* Will be sized by JS transform */
+  }
+
+  .lightbox-card-container {
+    width: 800px;
+    height: 800px;
+    border: 3px solid #0A0A0A;
+    box-shadow: 10px 10px 0 #0A0A0A;
+    position: relative;
+    overflow: hidden;
+    transform-origin: top left;
+  }
+
+  .lightbox-card-container .card-wrapper {
+    width: 800px;
+    height: 800px;
+    border: none;
+    box-shadow: none;
+    position: relative;
   }
 
   .lightbox-close {
@@ -170,13 +249,48 @@
     letter-spacing: 3px;
     text-transform: uppercase;
   }
+
+  .lightbox-actions {
+    position: absolute;
+    top: -44px;
+    left: 0;
+    display: flex;
+    gap: 12px;
+  }
+
+  .lightbox-btn {
+    background: var(--white);
+    border: var(--border);
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-weight: 800;
+    font-size: 14px;
+    padding: 8px 16px;
+    cursor: pointer;
+    letter-spacing: -0.3px;
+    box-shadow: 3px 3px 0 var(--black);
+    transition: all 0.15s ease;
+  }
+  .lightbox-btn:hover { background: var(--cyan); color: var(--white); }
+  .lightbox-btn:disabled { 
+    opacity: 0.5; 
+    cursor: not-allowed; 
+    background: var(--grey);
+  }
+  .lightbox-btn.downloading { background: var(--orange); color: var(--white); }
 </style>
 </head>
 <body>
 
-<div id="root"></div>
+<div id="root">
+  <div style="padding: 40px; text-align: center; font-family: sans-serif;">
+    <p>Loading Webifyd Service Cards...</p>
+    <div style="margin: 20px; padding: 20px; background: #f0f0f0; border-radius: 8px;">
+      <p>If this message persists, check the browser console for errors.</p>
+    </div>
+  </div>
+</div>
 
-<script type="text/babel" src="tweaks-panel.jsx"></script>
+<script type="text/babel" src="artifacts/tweaks-panel.jsx"></script>
 
 <script type="text/babel">
 
@@ -292,64 +406,7 @@ const SERVICES = [
 }];
 
 
-// SVG Icons as inline components (Lucide-style, stroke-based)
-const ICON_SVG = {
-  "message-square":
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-    </svg>,
-
-  "shopping-cart":
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <circle cx="9" cy="21" r="1" /><circle cx="20" cy="21" r="1" />
-      <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
-    </svg>,
-
-  "calendar":
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <rect x="3" y="4" width="18" height="18" rx="0" /><line x1="16" y1="2" x2="16" y2="6" /><line x1="8" y1="2" x2="8" y2="6" /><line x1="3" y1="10" x2="21" y2="10" />
-    </svg>,
-
-  "code":
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <polyline points="16 18 22 12 16 6" /><polyline points="8 6 2 12 8 18" />
-    </svg>,
-
-  "globe":
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <circle cx="12" cy="12" r="10" /><line x1="2" y1="12" x2="22" y2="12" />
-      <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
-    </svg>,
-
-  "zap":
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
-    </svg>,
-
-  "trending-up":
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <polyline points="23 6 13.5 15.5 8.5 10.5 1 18" /><polyline points="17 6 23 6 23 12" />
-    </svg>,
-
-  "building-2":
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z" /><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2" /><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2" />
-      <path d="M10 6h4" /><path d="M10 10h4" /><path d="M10 14h4" /><path d="M10 18h4" />
-    </svg>,
-
-  "network":
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <rect x="16" y="16" width="6" height="6" rx="0" /><rect x="2" y="16" width="6" height="6" rx="0" />
-      <rect x="9" y="2" width="6" height="6" rx="0" /><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3" />
-      <path d="M12 12V8" />
-    </svg>,
-
-  "graduation-cap":
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M22 10v6M2 10l10-5 10 5-10 5z" /><path d="M6 12v5c3 3 9 3 12 0v-5" />
-    </svg>
-
-};
+// SVG Icons removed - using emoji instead
 
 const ACCENT_CONFIG = {
   orange: { bg: "#F4622A", text: "#F7F7F7", iconBg: "#F7F7F7", iconColor: "#F4622A", tagBg: "#F7F7F7", tagText: "#F4622A", logoBg: "#0A0A0A", bottomBg: "#E8391D" },
@@ -383,47 +440,56 @@ function ServiceCard({ service, tweaks, style }) {
       <div style={{
         background: cfg.tagBg, color: cfg.tagText,
         fontFamily: "'Space Mono', monospace",
-        fontSize: "clamp(8px, 1.3vw, 10px)",
+        fontSize: 18,
         fontWeight: 700,
-        letterSpacing: "3px",
+        letterSpacing: "5px",
         textTransform: "uppercase",
-        padding: "clamp(8px,1.5%,14px) clamp(16px,3%,28px)",
+        padding: "20px 36px",
         borderBottom: "3px solid #0A0A0A",
         display: "flex",
         alignItems: "center",
         justifyContent: "space-between"
       }}>
         <span>{service.category}</span>
-        <span style={{ opacity: 0.5, letterSpacing: "1px" }}>webifyd.com</span>
+        <span style={{ opacity: 0.5, letterSpacing: "2px" }}>webifyd.com</span>
       </div>
 
       {/* Main content */}
       <div style={{
         flex: 1,
-        padding: "clamp(20px,4%,40px)",
+        padding: "36px 40px",
         display: "flex",
         flexDirection: "column",
         justifyContent: "space-between",
-        gap: "clamp(10px,1.8%,16px)",
+        gap: 20,
         overflow: "hidden"
       }}>
         {/* Top: Icon + Title + Tagline */}
-        <div style={{ display: "flex", flexDirection: "column", gap: "clamp(10px,1.8%,16px)" }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
           {/* Icon */}
           <div style={{
-            width: "clamp(48px,8%,72px)",
-            height: "clamp(48px,8%,72px)",
+            width: 96,
+            height: 96,
             background: cfg.iconBg,
             border: "3px solid #0A0A0A",
-            boxShadow: "4px 4px 0 #0A0A0A",
+            boxShadow: "6px 6px 0 #0A0A0A",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
             color: cfg.iconColor,
             flexShrink: 0
           }}>
-            <div style={{ width: "55%", height: "55%" }}>
-              {ICON_SVG[service.icon]}
+            <div style={{ width: "55%", height: "55%", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "42px", fontWeight: "bold" }}>
+              {service.icon === "message-square" ? "💬" :
+               service.icon === "shopping-cart" ? "🛒" :
+               service.icon === "calendar" ? "📅" :
+               service.icon === "code" ? "💻" :
+               service.icon === "globe" ? "🌐" :
+               service.icon === "zap" ? "⚡" :
+               service.icon === "trending-up" ? "📈" :
+               service.icon === "building-2" ? "🏢" :
+               service.icon === "network" ? "🔗" :
+               "🎓"}
             </div>
           </div>
 
@@ -431,9 +497,9 @@ function ServiceCard({ service, tweaks, style }) {
           <div style={{
             fontFamily: "'Bricolage Grotesque', sans-serif",
             fontWeight: 800,
-            fontSize: "clamp(26px,5%,48px)",
+            fontSize: 72,
             lineHeight: 0.95,
-            letterSpacing: "-2px",
+            letterSpacing: "-3px",
             color: cfg.text,
             whiteSpace: "pre-line"
           }}>
@@ -444,13 +510,13 @@ function ServiceCard({ service, tweaks, style }) {
           {tweaks.showTagline &&
           <div style={{
             fontFamily: "'Space Mono', monospace",
-            fontSize: "clamp(9px,1.5%,13px)",
+            fontSize: 18,
             color: cfg.text,
             opacity: 0.75,
             fontStyle: "italic",
             lineHeight: 1.5,
-            borderLeft: `3px solid ${cfg.text}`,
-            paddingLeft: "clamp(8px,1.2%,12px)"
+            borderLeft: `4px solid ${cfg.text}`,
+            paddingLeft: 16
           }}>
               {service.tagline}
             </div>
@@ -458,11 +524,11 @@ function ServiceCard({ service, tweaks, style }) {
         </div>
 
         {/* Bottom: Description + Bullets */}
-        <div style={{ display: "flex", flexDirection: "column", gap: "clamp(8px,1.4%,12px)" }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
           {/* Description */}
           <div style={{
             fontFamily: "'Space Mono', monospace",
-            fontSize: "clamp(9px,1.4%,12px)",
+            fontSize: 17,
             color: cfg.text,
             opacity: 0.85,
             lineHeight: 1.7
@@ -472,20 +538,20 @@ function ServiceCard({ service, tweaks, style }) {
 
           {/* Bullets */}
           {tweaks.showBullets &&
-          <div style={{ display: "flex", flexDirection: "column", gap: "clamp(4px,0.7%,7px)" }}>
+          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
               {service.bullets.map((b, i) =>
             <div key={i} style={{
               display: "flex",
               alignItems: "center",
-              gap: "clamp(6px,1%,10px)",
+              gap: 12,
               fontFamily: "'Space Mono', monospace",
-              fontSize: "clamp(8px,1.3%,11px)",
+              fontSize: 15,
               color: cfg.text,
               opacity: 0.9
             }}>
                   <div style={{
-                width: "clamp(6px,1%,8px)",
-                height: "clamp(6px,1%,8px)",
+                width: 10,
+                height: 10,
                 background: cfg.text,
                 flexShrink: 0
               }}></div>
@@ -501,32 +567,35 @@ function ServiceCard({ service, tweaks, style }) {
       <div style={{
         background: cfg.bottomBg,
         borderTop: "3px solid #0A0A0A",
-        padding: "clamp(10px,1.8%,18px) clamp(16px,3%,28px)",
+        padding: "20px 36px",
         display: "flex",
         alignItems: "center",
         justifyContent: "space-between"
       }}>
         <div style={{
           background: cfg.logoBg,
-          padding: "clamp(4px,0.7%,8px) clamp(10px,1.8%,16px)",
-          border: "2px solid #0A0A0A"
+          padding: "10px 22px",
+          border: "2px solid #0A0A0A",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center"
         }}>
-          <img
-            src={window.__resources && window.__resources.logoMain ? window.__resources.logoMain : "assets/logo-main.svg"}
-            alt="Webifyd"
-            style={{
-              height: "clamp(14px,2.2%,22px)",
-              filter: cfg.logoBg === "#F7F7F7" ? "none" : "invert(1) brightness(2)",
-              display: "block", objectFit: "scale-down"
-            }} />
-          
+          <div style={{
+            fontFamily: "'Bricolage Grotesque', sans-serif",
+            fontWeight: 800,
+            fontSize: 24,
+            color: cfg.logoBg === "#F7F7F7" ? "#0A0A0A" : "#F7F7F7",
+            letterSpacing: "-0.5px"
+          }}>
+            WEBIFYD
+          </div>
         </div>
         <div style={{
           fontFamily: "'Space Mono', monospace",
-          fontSize: "clamp(7px,1.1%,10px)",
+          fontSize: 14,
           color: cfg.text,
           opacity: 0.7,
-          letterSpacing: "2px",
+          letterSpacing: "3px",
           textTransform: "uppercase"
         }}>
           AI · WHATSAPP · WEB
@@ -536,10 +605,159 @@ function ServiceCard({ service, tweaks, style }) {
 
 }
 
+// Thumbnail wrapper: renders the card at 800x800 and scales it down
+function CardThumbnail({ service, tweaks }) {
+  const wrapperRef = useRef(null);
+  const canvasRef = useRef(null);
+
+  useEffect(() => {
+    const updateScale = () => {
+      if (!wrapperRef.current || !canvasRef.current) return;
+      const w = wrapperRef.current.clientWidth;
+      const scale = w / 800;
+      canvasRef.current.style.transform = `scale(${scale})`;
+    };
+    updateScale();
+    const ro = new ResizeObserver(updateScale);
+    if (wrapperRef.current) ro.observe(wrapperRef.current);
+    return () => ro.disconnect();
+  }, []);
+
+  return (
+    <div ref={wrapperRef} className="card-wrapper">
+      <div ref={canvasRef} className="card-canvas">
+        <ServiceCard service={service} tweaks={tweaks} />
+      </div>
+    </div>
+  );
+}
+
 function App() {
-  const { useTweaks, TweaksPanel, TweakSection, TweakRadio, TweakToggle } = window;
-  const [tweaks, setTweak] = useTweaks(TWEAK_DEFAULTS);
+  // Check if tweaks panel is available
+  const hasTweaks = window.useTweaks && window.TweaksPanel && window.TweakSection && window.TweakRadio && window.TweakToggle;
+  
+  if (!hasTweaks) {
+    console.log('Tweaks panel not available - cards will use default settings');
+  }
+  
+  const [tweaks, setTweak] = hasTweaks ? window.useTweaks(TWEAK_DEFAULTS) : [TWEAK_DEFAULTS, () => {}];
   const [lightbox, setLightbox] = useState(null);
+  const [isDownloading, setIsDownloading] = useState(false);
+  const cardContainerRef = useRef(null);
+  const lightboxInnerRef = useRef(null);
+
+  const getSafePngFileName = (service) => {
+    const titleSlug = service.title
+      .replace(/\s+/g, '-')
+      .replace(/[^a-z0-9-]+/gi, '-')
+      .replace(/-+/g, '-')
+      .replace(/^-|-$/g, '')
+      .toLowerCase();
+
+    return `webifyd-${titleSlug || `service-card-${service.id}`}.png`;
+  };
+
+  const saveCanvasAsPng = (canvas, fileName) => {
+    return new Promise((resolve, reject) => {
+      canvas.toBlob((blob) => {
+        if (!blob) {
+          reject(new Error('Could not export the card canvas as a PNG blob.'));
+          return;
+        }
+
+        const pngBlob = blob.type === 'image/png' ? blob : new Blob([blob], { type: 'image/png' });
+        const objectUrl = URL.createObjectURL(pngBlob);
+        const link = document.createElement('a');
+
+        link.href = objectUrl;
+        link.download = fileName;
+        link.setAttribute('download', fileName);
+        link.type = 'image/png';
+        link.style.display = 'none';
+
+        document.body.appendChild(link);
+        link.click();
+
+        setTimeout(() => {
+          URL.revokeObjectURL(objectUrl);
+          link.remove();
+          resolve();
+        }, 1000);
+      }, 'image/png', 1);
+    });
+  };
+
+  // Scale the native 800x800 card to fit viewport
+  useEffect(() => {
+    if (lightbox && cardContainerRef.current && lightboxInnerRef.current) {
+      const updateScale = () => {
+        const maxW = window.innerWidth * 0.85 - 48;
+        const maxH = window.innerHeight * 0.85 - 100; // room for buttons/label
+        const scale = Math.min(maxW / 800, maxH / 800, 1);
+        const container = cardContainerRef.current;
+        const inner = lightboxInnerRef.current;
+        if (!container || !inner) return;
+        container.style.transform = `scale(${scale})`;
+        // Size the inner wrapper so lightbox buttons position correctly
+        inner.style.width = `${800 * scale}px`;
+        inner.style.height = `${800 * scale}px`;
+      };
+      updateScale();
+      window.addEventListener('resize', updateScale);
+      return () => window.removeEventListener('resize', updateScale);
+    }
+  }, [lightbox]);
+
+  const downloadCardAsPNG = async () => {
+    if (!cardContainerRef.current || !window.html2canvas) {
+      alert('Download functionality not available. Please check if html2canvas is loaded.');
+      return;
+    }
+
+    setIsDownloading(true);
+    
+    let offscreen = null;
+
+    try {
+      // Clone the card into an offscreen 800x800 container for clean capture
+      offscreen = document.createElement('div');
+      offscreen.style.cssText = 'position:fixed;left:-9999px;top:0;width:800px;height:800px;overflow:hidden;z-index:-1;';
+      document.body.appendChild(offscreen);
+
+      // Get the inner card-wrapper from the lightbox container and clone it
+      const cardWrapper = cardContainerRef.current.querySelector('.card-wrapper');
+      const clone = cardWrapper ? cardWrapper.cloneNode(true) : cardContainerRef.current.cloneNode(true);
+      clone.style.cssText = 'width:800px;height:800px;position:relative;border:none;box-shadow:none;overflow:hidden;';
+      offscreen.appendChild(clone);
+
+      // Wait for fonts and layout
+      await new Promise(resolve => setTimeout(resolve, 300));
+
+      // Capture the offscreen element
+      const canvas = await html2canvas(offscreen, {
+        width: 800,
+        height: 800,
+        scale: 2,
+        backgroundColor: null,
+        logging: true,
+        useCORS: true,
+        allowTaint: true
+      });
+
+      // Clean up offscreen element before starting the browser download
+      offscreen.remove();
+      offscreen = null;
+
+      await saveCanvasAsPng(canvas, getSafePngFileName(lightbox));
+
+    } catch (error) {
+      console.error('Error downloading card:', error);
+      alert('Failed to download card. Please try again.');
+    } finally {
+      if (offscreen) offscreen.remove();
+      setIsDownloading(false);
+    }
+  };
 
   return (
     <>
@@ -548,7 +766,7 @@ function App() {
           <div className="page-title">WhatsApp Catalogue Cards</div>
           <div className="page-subtitle">10 services · 800 × 800 px · Webifyd Technology</div>
         </div>
-        <img src={window.__resources && window.__resources.logoMain ? window.__resources.logoMain : "assets/logo-main.svg"} alt="Webifyd" className="logo-header" />
+        <img src={window.__resources && window.__resources.logoMain ? window.__resources.logoMain : "Assets/logo/logo-main.svg"} alt="Webifyd" className="logo-header" />
       </div>
 
       <div className="grid-wrapper">
@@ -556,9 +774,7 @@ function App() {
         <div className="cards-grid">
           {SERVICES.map((svc) =>
           <div key={svc.id} className="card-outer" onClick={() => setLightbox(svc)}>
-              <div className="card-wrapper">
-                <ServiceCard service={svc} tweaks={tweaks} />
-              </div>
+              <CardThumbnail service={svc} tweaks={tweaks} />
             </div>
           )}
         </div>
@@ -567,49 +783,84 @@ function App() {
       {/* Lightbox */}
       {lightbox &&
       <div className="lightbox-overlay" onClick={() => setLightbox(null)}>
-          <div className="lightbox-inner" onClick={(e) => e.stopPropagation()}>
+          <div ref={lightboxInnerRef} className="lightbox-inner" onClick={(e) => e.stopPropagation()}>
+            <div className="lightbox-actions">
+              <button 
+                className={`lightbox-btn ${isDownloading ? 'downloading' : ''}`}
+                onClick={downloadCardAsPNG}
+                disabled={isDownloading}
+              >
+                {isDownloading ? '⏳ DOWNLOADING...' : '⬇ DOWNLOAD PNG'}
+              </button>
+            </div>
             <button className="lightbox-close" onClick={() => setLightbox(null)}>✕ CLOSE</button>
-            <div style={{ width: "100%", height: "100%", border: "3px solid #0A0A0A", boxShadow: "10px 10px 0 #0A0A0A", position: "relative", overflow: "hidden" }}>
-              <ServiceCard service={lightbox} tweaks={tweaks} />
+            <div ref={cardContainerRef} className="lightbox-card-container">
+              <div className="card-wrapper">
+                <ServiceCard service={lightbox} tweaks={tweaks} />
+              </div>
             </div>
             <div className="lightbox-label">{lightbox.category} — 800 × 800 px</div>
           </div>
         </div>
       }
 
-      {/* Tweaks Panel */}
-      <TweaksPanel>
-        <TweakSection label="Card Style">
-          <TweakRadio
-            label="Colour Theme"
-            value={tweaks.cardStyle}
-            options={[
-            { label: "Auto", value: "auto" },
-            { label: "Orange", value: "orange" },
-            { label: "Cyan", value: "cyan" },
-            { label: "Black", value: "black" }]
-            }
-            onChange={(v) => setTweak("cardStyle", v)} />
-          
-        </TweakSection>
-        <TweakSection label="Content">
-          <TweakToggle
-            label="Show Tagline"
-            value={tweaks.showTagline}
-            onChange={(v) => setTweak("showTagline", v)} />
-          
-          <TweakToggle
-            label="Show Bullet Points"
-            value={tweaks.showBullets}
-            onChange={(v) => setTweak("showBullets", v)} />
-          
-        </TweakSection>
-      </TweaksPanel>
+      {/* Tweaks Panel - Only render if available */}
+      {hasTweaks && (
+        <TweaksPanel>
+          <TweakSection label="Card Style">
+            <TweakRadio
+              label="Colour Theme"
+              value={tweaks.cardStyle}
+              options={[
+              { label: "Auto", value: "auto" },
+              { label: "Orange", value: "orange" },
+              { label: "Cyan", value: "cyan" },
+              { label: "Black", value: "black" }]
+              }
+              onChange={(v) => setTweak("cardStyle", v)} />
+            
+          </TweakSection>
+          <TweakSection label="Content">
+            <TweakToggle
+              label="Show Tagline"
+              value={tweaks.showTagline}
+              onChange={(v) => setTweak("showTagline", v)} />
+            
+            <TweakToggle
+              label="Show Bullet Points"
+              value={tweaks.showBullets}
+              onChange={(v) => setTweak("showBullets", v)} />
+            
+          </TweakSection>
+        </TweaksPanel>
+      )}
     </>);
 
 }
 
-ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+// Wait for React to be fully loaded
+function initApp() {
+  if (!window.React || !window.ReactDOM) {
+    console.error("React or ReactDOM not loaded yet");
+    setTimeout(initApp, 100);
+    return;
+  }
+  
+  try {
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+    console.log("App rendered successfully");
+  } catch (error) {
+    console.error("Error rendering app:", error);
+    document.getElementById("root").innerHTML = 
+      '<div style="padding: 20px; color: red; font-family: sans-serif;">' +
+      '<h3>Error loading application</h3>' +
+      '<p>' + error.message + '</p>' +
+      '</div>';
+  }
+}
+
+// Start the app
+setTimeout(initApp, 100);
 </script>
 
 </body>
